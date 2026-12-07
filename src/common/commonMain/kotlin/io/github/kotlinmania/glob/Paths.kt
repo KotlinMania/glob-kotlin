@@ -368,11 +368,11 @@ internal fun fillWorkQueue(
                 }
 
             if (options.requireLiteralLeadingDot) {
-                children.removeAll { (pathFileName(it.path) ?: "").startsWith('.') }
+                children.removeAll { pathFileName(it.path).orEmpty().startsWith('.') }
             }
             // Sort descending by file name so subsequent removeLast() yields
             // children in ascending alphabetical order.
-            children.sortByDescending { pathFileName(it.path) ?: "" }
+            children.sortByDescending { pathFileName(it.path).orEmpty() }
             for (child in children) {
                 workQueue.addLast(WorkItem.ofPair(child, idx))
             }
