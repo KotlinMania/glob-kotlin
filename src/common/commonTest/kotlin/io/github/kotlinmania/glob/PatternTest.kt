@@ -1,4 +1,3 @@
-// port-lint: source lib.rs
 // Copyright 2014 The Rust Project Developers. See the COPYRIGHT
 // file at the top-level directory of this distribution and at
 // http://rust-lang.org/COPYRIGHT.
@@ -17,7 +16,10 @@ import kotlin.test.assertFails
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-class LibTest {
+// Upstream parity notes (tmp/glob/src/lib.rs & tmp/glob/tests/glob-std.rs):
+// - test_iteration_errors: cannot port deterministically because probing `/root/*` for PermissionDenied requires an OS-level root-owned unreadable directory.
+// - tests/glob-std.rs: cannot port 1:1 because km-io does not expose process-wide chdir or symlink creation APIs; non-symlink directory-tree globbing is verified in GlobFileSystemTest.
+class PatternTest {
     @Test
     fun testWildcardErrors() {
         assertEquals(4, (assertFails { Pattern.new("a/**b") } as PatternError).pos)
@@ -366,5 +368,17 @@ class LibTest {
     fun testPathJoin() {
         val pattern = pathJoin("one", "**/*.rs")
         assertTrue(Pattern.new(pattern).tokens.isNotEmpty())
+    }
+
+    @Test
+    fun testGlobErrorDiagnosticContract() {
+        val err = GlobError("/restricted", "permission denied")
+        assertEquals("/restricted", err.path())
+        assertEquals("permission denied", err.errorMessage())
+        assertEquals(
+            "attempting to read `/restricted` resulted in an error: permission denied",
+            err.toString(),
+        )
+        assertEquals(GlobResult.Err(err), GlobResult.Err(GlobError("/restricted", "permission denied")))
     }
 }
