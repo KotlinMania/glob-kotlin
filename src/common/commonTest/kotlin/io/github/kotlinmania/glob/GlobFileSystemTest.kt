@@ -65,7 +65,8 @@ class GlobFileSystemTest {
 
     @Test
     fun testDirectoryTreeGlobbingAndOptions() {
-        val base = pathJoin(SystemTemporaryDirectory.toString(), "glob-kotlin-test-tree")
+        val tempRoot = SystemTemporaryDirectory.toString().replace('\\', '/')
+        val base = pathJoin(tempRoot, "glob-kotlin-test-tree")
         deleteTree(base)
         try {
             val sub = pathJoin(base, "sub")
