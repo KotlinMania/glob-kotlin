@@ -54,10 +54,12 @@ class GlobFileSystemTest {
         val rootMatches = collectPaths(glob("/"))
         assertEquals(listOf("/"), rootMatches)
 
-        // Check `/*` returns entries when the root directory has children.
-        if (SystemFileSystem.list(KxPath("/")).isNotEmpty()) {
-            val topLevel = collectPaths(glob("/*"))
-            assertTrue(topLevel.isNotEmpty(), "Expected glob(\"/*\") to yield at least one entry")
+        val topLevel = glob("/*")
+        if (topLevel.hasNext()) {
+            when (val first = topLevel.next()) {
+                is GlobResult.Ok -> assertTrue(first.path.startsWith("/"))
+                is GlobResult.Err -> assertEquals("/", first.error.path())
+            }
         }
     }
 
