@@ -87,7 +87,7 @@ class GlobFileSystemTest {
 
             // Recursive wildcard match across subdirectories
             assertEquals(
-                listOf(alphaTxt, nestedTxt, subTxt),
+                listOf(alphaTxt, subTxt, nestedTxt),
                 collectPaths(glob("$base/**/*.txt")),
             )
 
