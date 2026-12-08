@@ -65,7 +65,7 @@ for entry in glob("/media/**/*.jpg").expect("Failed to read glob pattern") {
 
 ```kotlin
 dependencies {
-    implementation("io.github.kotlinmania:glob-kotlin:0.1.2")
+    implementation("io.github.kotlinmania:glob-kotlin:0.1.3")
 }
 ```
 
@@ -88,7 +88,7 @@ dependencies {
 
 ### Porting guidelines
 
-See [AGENTS.md](AGENTS.md) and [CLAUDE.md](CLAUDE.md) for translator discipline, port-lint header convention, and Rust → Kotlin idiom mapping.
+See [AGENTS.md](AGENTS.md) for translator discipline, port-lint header convention, and Rust → Kotlin idiom mapping.
 
 ### License
 
