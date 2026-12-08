@@ -28,6 +28,3 @@ rust-lang-kotlin = { module = "io.github.kotlinmania:rust-lang-kotlin", version.
 glob-commonMainApi = [
   "rust-lang-kotlin",
 ]
-rust-lang-commonMain = [
-  "rust-lang-kotlin",
-]

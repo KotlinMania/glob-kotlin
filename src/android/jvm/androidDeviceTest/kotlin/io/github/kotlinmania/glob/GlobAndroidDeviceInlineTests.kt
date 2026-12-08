@@ -20,10 +20,10 @@ package io.github.kotlinmania.glob
 // import io.github.kotlinmania.rustlang.core.result.Result
 //
 // for (entry in glob("/media/ ** / *.jpg").expect("Failed to read glob pattern")) {
-//     when (entry) { is Result.Ok<*, *> -> {
+//     when (entry) { is Result.Ok -> {
 //         val path = entry.okValue()
 //         println("${path.display()}")
-//     }; is Result.Err<*, *> -> {
+//     }; is Result.Err -> {
 //         val e = entry.errValue()
 //         println("$e")
 //     } }
@@ -39,7 +39,7 @@ package io.github.kotlinmania.glob
 //
 // val options = MatchOptions(caseSensitive = false, requireLiteralSeparator = false, requireLiteralLeadingDot = false)
 // for (entry in globWith("local/ *a*", options).unwrap()) {
-//     if (entry is Result.Ok<*, *>) {
+//     if (entry is Result.Ok) {
 //         val path = entry.okValue()
 //         println("${path.display()}")
 //     }

@@ -23,10 +23,10 @@ import io.github.kotlinmania.rustlang.std.path.Path
 // import io.github.kotlinmania.rustlang.core.result.Result
 //
 // for (entry in glob("/media/ ** / *.jpg").expect("Failed to read glob pattern")) {
-//     when (entry) { is Result.Ok<*, *> -> {
+//     when (entry) { is Result.Ok -> {
 //         val path = entry.okValue()
 //         println("${path.display()}")
-//     }; is Result.Err<*, *> -> {
+//     }; is Result.Err -> {
 //         val e = entry.errValue()
 //         println("$e")
 //     } }
@@ -42,7 +42,7 @@ import io.github.kotlinmania.rustlang.std.path.Path
 //
 // val options = MatchOptions(caseSensitive = false, requireLiteralSeparator = false, requireLiteralLeadingDot = false)
 // for (entry in globWith("local/ *a*", options).unwrap()) {
-//     if (entry is Result.Ok<*, *>) {
+//     if (entry is Result.Ok) {
 //         val path = entry.okValue()
 //         println("${path.display()}")
 //     }
@@ -61,7 +61,7 @@ public class GlobPosixInlineTests {
         check(next != null)
         val err = next!!
         check(err.isErr())
-        val err1 = err.err().unwrap()
+        val err1 = err.err()!!
         check(err1.path() == Path.new("/root"))
         check(err1.error().kind() == ErrorKind.PermissionDenied)
     }

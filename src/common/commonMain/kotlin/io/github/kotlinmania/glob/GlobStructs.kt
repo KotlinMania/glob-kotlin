@@ -21,7 +21,6 @@ import io.github.kotlinmania.rustlang.core.cmp.Ordering.Less
 import io.github.kotlinmania.rustlang.core.convert.AsRef
 import io.github.kotlinmania.rustlang.core.error.Error
 import io.github.kotlinmania.rustlang.core.fmt.fmt
-import io.github.kotlinmania.rustlang.core.mem.get
 import io.github.kotlinmania.rustlang.core.mem.kmCompareValues
 import io.github.kotlinmania.rustlang.core.result.Result
 import io.github.kotlinmania.rustlang.core.slice.len
@@ -90,10 +89,10 @@ public open class Paths internal constructor(
             var (path, idx) =
                 run {
                     val matchVal1 = this.pendingTask.pop()!!
-                    when (matchVal1) { is Result.Ok<*, *> -> {
+                    when (matchVal1) { is Result.Ok -> {
                         val pair = matchVal1.okValue()
                         pair
-                    }; is Result.Err<*, *> -> {
+                    }; is Result.Err -> {
                         val e = matchVal1.errValue()
                         return Result.Err(e)
                     } }
@@ -472,13 +471,13 @@ public open class Pattern internal constructor(
          * An invalid glob pattern will yield a `PatternError`.
          */
         public fun new(pattern: String): Result<Pattern, PatternError> {
-            val chars = pattern.rustChars().collect<Vec>()
+            val chars = Vec.from(pattern.rustChars().toList())
             val tokens = Vec.new<PatternToken>()
             var isRecursive = false
             var hasMetachars = false
             var i = 0
             while (i < chars.len()) {
-                when (val matchVal = chars[i]) {
+                when (val matchVal = chars.get(i)) {
                     '?' -> {
                         hasMetachars = true
                         tokens.push(AnyChar)
@@ -487,7 +486,7 @@ public open class Pattern internal constructor(
                     '*' -> {
                         hasMetachars = true
                         val old = i
-                        while (i < chars.len() && chars[i] == '*') {
+                        while (i < chars.len() && chars.get(i) == '*') {
                             i += 1
                         }
                         val count = i - old
@@ -500,9 +499,9 @@ public open class Pattern internal constructor(
                                 // i.e. a//b is valid, but a** /b or a/ **b is not
                                 // invalid matches are treated literally
                                 val isValid =
-                                    if (i == 2 || isSeparator(chars[i - count - 1])) {
+                                    if (i == 2 || isSeparator(chars.get(i - count - 1))) {
                                         // it ends in a '/'
-                                        if (i < chars.len() && isSeparator(chars[i])) {
+                                        if (i < chars.len() && isSeparator(chars.get(i))) {
                                             i += 1
                                             true
                                             // or the pattern ends here
@@ -532,24 +531,24 @@ public open class Pattern internal constructor(
                     }
                     '[' -> {
                         hasMetachars = true
-                        if (i + 4 <= chars.len() && chars[i + 1] == '!') {
-                            when (val matchVal1 = chars[i + 3 until chars.size].indexOfFirst({ x -> x == ']' }).takeIf { it >= 0 }) {
+                        if (i + 4 <= chars.len() && chars.get(i + 1) == '!') {
+                            when (val matchVal1 = ((chars).asSlice().subList(i + 3, (chars).len())).indexOfFirst({ x -> x == ']' }).takeIf { it >= 0 }) {
                                 null -> Unit
                                 else -> {
                                     val j = matchVal1
-                                    val chars1 = chars[i + 2 until i + 3 + j]
+                                    val chars1 = ((chars).asSlice().subList(i + 2, i + 3 + j))
                                     val cs = parseCharSpecifiers(chars1)
                                     tokens.push(AnyExcept(cs))
                                     i += j + 4
                                     continue
                                 }
                             }
-                        } else if (i + 3 <= chars.len() && chars[i + 1] != '!') {
-                            when (val matchVal2 = chars[i + 2 until chars.size].indexOfFirst({ x -> x == ']' }).takeIf { it >= 0 }) {
+                        } else if (i + 3 <= chars.len() && chars.get(i + 1) != '!') {
+                            when (val matchVal2 = ((chars).asSlice().subList(i + 2, (chars).len())).indexOfFirst({ x -> x == ']' }).takeIf { it >= 0 }) {
                                 null -> Unit
                                 else -> {
                                     val j1 = matchVal2
-                                    val cs1 = parseCharSpecifiers(chars[i + 1 until i + 2 + j1])
+                                    val cs1 = parseCharSpecifiers(((chars).asSlice().subList(i + 1, i + 2 + j1)))
                                     tokens.push(AnyWithin(cs1))
                                     i += j1 + 3
                                     continue

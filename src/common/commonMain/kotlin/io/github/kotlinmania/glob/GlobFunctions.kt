@@ -54,10 +54,10 @@ import io.github.kotlinmania.rustlang.std.path.isSeparator
  * import io.github.kotlinmania.rustlang.core.result.Result
  *
  * for (entry in glob("/media/pictures/ *.jpg").unwrap()) {
- *     when (entry) { is Result.Ok<*, *> -> {
+ *     when (entry) { is Result.Ok -> {
  *         val path = entry.okValue()
  *         println("${path.display()}")
- *     }; is Result.Err<*, *> -> {
+ *     }; is Result.Err -> {
  *         val e = entry.errValue()
  *         println("$e")
  *     } }
@@ -172,7 +172,7 @@ public fun globWith(pattern: String, options: MatchOptions): Result<Paths, Patte
 // calls when there are no metacharacters in the pattern.
 internal fun fillTodo(pendingTask: Vec<Result<Pair<PathWrapper, Int>, GlobError>, Global>, patterns: List<Pattern>, idx: Int, path: PathWrapper, options: MatchOptions) {
     val add =
-        { pendingTask1: Vec, nextPath: PathWrapper ->
+        { pendingTask1: Vec<Result<Pair<PathWrapper, Int>, GlobError>, Global>, nextPath: PathWrapper ->
             if (idx + 1 == patterns.size) {
                 // We know it's good, so don't make the iterator match this path
                 // against the pattern again. In particular, it can't match
@@ -204,7 +204,7 @@ internal fun fillTodo(pendingTask: Vec<Result<Pair<PathWrapper, Int>, GlobError>
                     if (curdir) {
                         PathBuf.from(s)
                     } else {
-                        path.join(s)
+                        path.deref().join(s)
                     }
                 val nextPath1 = PathWrapper.fromPath(nextPath)
                 if ((special && isDir) || (!special && (metadata(nextPath1).isOk() || symlinkMetadata(nextPath1).isOk()))) {
@@ -226,7 +226,7 @@ internal fun fillTodo(pendingTask: Vec<Result<Pair<PathWrapper, Int>, GlobError>
                             })
                         }).collect<Result<Vec>>()
                     })
-                when (dirs) { is Result.Ok<*, *> -> {
+                when (dirs) { is Result.Ok -> {
                     var children = dirs.okValue()
                     if (options.requireLiteralLeadingDot) {
                         children.retain({ x -> !x.fileName().unwrap().toStr().unwrap().startsWith('.') })
@@ -241,11 +241,11 @@ internal fun fillTodo(pendingTask: Vec<Result<Pair<PathWrapper, Int>, GlobError>
                     if (!pattern.tokens.isEmpty() && pattern.tokens.get(0) == Char('.')) {
                         for (special1 in listOf(".", "..")) {
                             if (pattern.matchesWith(special1, options)) {
-                                add(pendingTask, PathWrapper.fromPath(path.join(special1)))
+                                add(pendingTask, PathWrapper.fromPath(path.deref().join(special1)))
                             }
                         }
                     }
-                }; is Result.Err<*, *> -> {
+                }; is Result.Err -> {
                     val e = dirs.errValue()
                     pendingTask.push(Result.Err(GlobError(path = path.toPathBuf(), error = e)))
                 } }

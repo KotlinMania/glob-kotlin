@@ -24,10 +24,10 @@ import io.github.kotlinmania.rustlang.std.path.Path
 // import io.github.kotlinmania.rustlang.core.result.Result
 //
 // for (entry in glob("/media/ ** / *.jpg").expect("Failed to read glob pattern")) {
-//     when (entry) { is Result.Ok<*, *> -> {
+//     when (entry) { is Result.Ok -> {
 //         val path = entry.okValue()
 //         println("${path.display()}")
-//     }; is Result.Err<*, *> -> {
+//     }; is Result.Err -> {
 //         val e = entry.errValue()
 //         println("$e")
 //     } }
@@ -43,7 +43,7 @@ import io.github.kotlinmania.rustlang.std.path.Path
 //
 // val options = MatchOptions(caseSensitive = false, requireLiteralSeparator = false, requireLiteralLeadingDot = false)
 // for (entry in globWith("local/ *a*", options).unwrap()) {
-//     if (entry is Result.Ok<*, *>) {
+//     if (entry is Result.Ok) {
 //         val path = entry.okValue()
 //         println("${path.display()}")
 //     }
@@ -80,8 +80,8 @@ public class GlobInlineTests {
 
     @kotlin.test.Test
     public fun testGlobErrors() {
-        check(glob("a/**b").err().unwrap().pos == 4)
-        check(glob("abc[def").err().unwrap().pos == 3)
+        check(glob("a/**b").err()!!.pos == 4)
+        check(glob("abc[def").err()!!.pos == 3)
     }
 
     @kotlin.test.Test
