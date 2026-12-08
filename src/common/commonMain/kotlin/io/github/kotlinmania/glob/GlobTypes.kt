@@ -10,7 +10,6 @@ import io.github.kotlinmania.glob.PatternToken.AnyExcept
 import io.github.kotlinmania.glob.PatternToken.AnyRecursiveSequence
 import io.github.kotlinmania.glob.PatternToken.AnySequence
 import io.github.kotlinmania.glob.PatternToken.AnyWithin
-import io.github.kotlinmania.glob.PatternToken.Char
 import io.github.kotlinmania.rustlang.alloc.alloc.Global
 import io.github.kotlinmania.rustlang.alloc.vec.Vec
 import io.github.kotlinmania.rustlang.core.result.Result

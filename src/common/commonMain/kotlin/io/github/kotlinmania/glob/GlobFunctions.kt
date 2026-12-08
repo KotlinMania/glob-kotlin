@@ -2,7 +2,6 @@ package io.github.kotlinmania.glob
 
 import io.github.kotlinmania.glob.CharSpecifier.CharRange
 import io.github.kotlinmania.glob.CharSpecifier.SingleChar
-import io.github.kotlinmania.glob.PatternToken.Char
 import io.github.kotlinmania.rustlang.alloc.alloc.Global
 import io.github.kotlinmania.rustlang.alloc.string.RustAllocString
 import io.github.kotlinmania.rustlang.alloc.vec.Vec
@@ -161,7 +160,7 @@ public fun globWith(pattern: String, options: MatchOptions): Result<Paths, Patte
     if (rootLen == pattern.length) {
         dirPatterns.push(Pattern(original = RustAllocString.from(""), tokens = Vec.new(), isRecursive = false, hasMetachars = false))
     }
-    val lastIsSeparator = pattern.rustChars().nextBack()?.let(isSeparator)
+    val lastIsSeparator = pattern.rustChars().lastOrNull()?.let(isSeparator)
     val requireDir = lastIsSeparator == true
     val pendingTask = Vec.new<Result<Pair<PathWrapper, Int>, GlobError>>()
     return Result.Ok<Paths, PatternError>(Paths(dirPatterns = dirPatterns, requireDir = requireDir, options = options, pendingTask = pendingTask, scope = scope1))
@@ -238,7 +237,7 @@ internal fun fillTodo(pendingTask: Vec<Result<Pair<PathWrapper, Int>, GlobError>
                     // requires that the pattern has a leading dot, even if the
                     // `MatchOptions` field `requireLiteralLeadingDot` is not
                     // set.
-                    if (!pattern.tokens.isEmpty() && pattern.tokens.get(0) == Char('.')) {
+                    if (!pattern.tokens.isEmpty() && pattern.tokens.get(0) == PatternToken.Char('.')) {
                         for (special1 in listOf(".", "..")) {
                             if (pattern.matchesWith(special1, options)) {
                                 add(pendingTask, PathWrapper.fromPath(path.deref().join(special1)))

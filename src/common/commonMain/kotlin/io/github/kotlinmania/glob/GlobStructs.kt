@@ -8,7 +8,6 @@ import io.github.kotlinmania.glob.PatternToken.AnyExcept
 import io.github.kotlinmania.glob.PatternToken.AnyRecursiveSequence
 import io.github.kotlinmania.glob.PatternToken.AnySequence
 import io.github.kotlinmania.glob.PatternToken.AnyWithin
-import io.github.kotlinmania.glob.PatternToken.Char
 import io.github.kotlinmania.rustlang.alloc.alloc.Global
 import io.github.kotlinmania.rustlang.alloc.string.RustAllocString
 import io.github.kotlinmania.rustlang.alloc.vec.Vec
@@ -560,7 +559,7 @@ public open class Pattern internal constructor(
                     }
                     else -> {
                         val c = matchVal
-                        tokens.push(Char(c))
+                        tokens.push(PatternToken.Char(c))
                         i += 1
                     }
                 }
